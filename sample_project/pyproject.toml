@@ -1,0 +1,12 @@
+[project]
+name = "expense-tracker"
+version = "0.1.0"
+description = "A tiny command-line expense tracker with JSON-file storage."
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+expense-tracker = "expense_tracker.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

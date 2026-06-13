@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Codebase Documentation Agent</title>
+  <meta name="description" content="Turn a zipped codebase into a README that actually explains it. Powered by LangChain and OpenAI gpt-4o-mini." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter+Tight:wght@400;450;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Animated motion-graphics backdrop -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orb orb-a" aria-hidden="true"></div>
+  <div class="bg-orb orb-b" aria-hidden="true"></div>
+
+  <!-- Navigation -->
+  <header class="nav">
+    <a class="nav-brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4h9l5 5v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"/>
+          <path d="M13 4v5h5"/><path d="M8 13h6M8 16h6"/>
+        </svg>
+      </span>
+      <span class="brand-text">DocAgent</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#app">The agent</a>
+      <span id="key-status" class="key-status" title="API key status">
+        <span class="dot"></span><span class="key-label">checking…</span>
+      </span>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- ============== HERO ============== -->
+    <section class="hero">
+      <div class="hero-copy reveal">
+        <span class="eyebrow"><span class="eyebrow-dot"></span>AI documentation agent</span>
+        <h1 class="hero-title">
+          <span class="line"><span class="w">Turn</span> <span class="w">a</span> <span class="w">zipped</span> <span class="w">codebase</span></span>
+          <span class="line"><span class="w">into</span> <span class="w">a</span> <span class="w grad">README</span> <span class="w grad">that</span></span>
+          <span class="line"><span class="w grad">explains</span> <span class="w grad">itself.</span></span>
+        </h1>
+        <p class="hero-lead">
+          The agent reads every source file, summarizes its purpose and key
+          functions, then synthesizes a structured README. Watch it work in real time.
+        </p>
+        <div class="hero-cta">
+          <a href="#app" class="btn btn-primary" data-magnetic>
+            Open the agent
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a href="#how" class="btn btn-ghost">How it works</a>
+        </div>
+      </div>
+
+      <!-- Pipeline motion graphic -->
+      <div class="hero-visual reveal" aria-hidden="true">
+        <div class="pipeline">
+          <svg class="pipeline-wires" viewBox="0 0 320 360" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="wire" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.05"/>
+                <stop offset="50%" stop-color="#2dd4bf" stop-opacity="0.5"/>
+                <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.05"/>
+              </linearGradient>
+            </defs>
+            <path class="wire" d="M70 70 C 160 70, 160 180, 250 180" />
+            <path class="wire" d="M70 130 C 160 130, 160 180, 250 180" />
+            <path class="wire" d="M250 180 C 160 180, 160 290, 70 290" />
+            <circle class="spark s1" r="3.5"><animateMotion dur="2.6s" repeatCount="indefinite" path="M70 70 C 160 70, 160 180, 250 180"/></circle>
+            <circle class="spark s2" r="3.5"><animateMotion dur="2.6s" begin="0.9s" repeatCount="indefinite" path="M70 130 C 160 130, 160 180, 250 180"/></circle>
+            <circle class="spark s3" r="3.5"><animateMotion dur="2.6s" begin="1.6s" repeatCount="indefinite" path="M250 180 C 160 180, 160 290, 70 290"/></circle>
+          </svg>
+
+          <div class="node node-files" style="top:34px;left:8px">
+            <span class="node-ico">{ }</span>
+            <div><b>Source files</b><i>walked &amp; chunked</i></div>
+          </div>
+          <div class="node node-model" style="top:150px;right:8px">
+            <span class="node-ico pulse">AI</span>
+            <div><b>gpt-4o-mini</b><i>per-file summary</i></div>
+          </div>
+          <div class="node node-readme" style="bottom:18px;left:8px">
+            <span class="node-ico">md</span>
+            <div><b>README.md</b><i>synthesized</i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== HOW IT WORKS ============== -->
+    <section id="how" class="how">
+      <div class="section-head reveal">
+        <span class="kicker">The pipeline</span>
+        <h2>Four steps, fully automatic</h2>
+      </div>
+      <ol class="steps">
+        <li class="step reveal">
+          <span class="step-n">01</span>
+          <h3>Upload</h3>
+          <p>Drop in a <code>.zip</code> of your project. Nothing is stored after the run.</p>
+        </li>
+        <li class="step reveal">
+          <span class="step-n">02</span>
+          <h3>Walk</h3>
+          <p>Readable source files are found; <code>node_modules</code>, <code>.git</code>, and binaries are skipped.</p>
+        </li>
+        <li class="step reveal">
+          <span class="step-n">03</span>
+          <h3>Summarize</h3>
+          <p>Each file is summarized. Large files are chunked first, then folded back together.</p>
+        </li>
+        <li class="step reveal">
+          <span class="step-n">04</span>
+          <h3>Synthesize</h3>
+          <p>A full README is written: overview, setup, structure, and usage.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============== THE AGENT (functional app) ============== -->
+    <section id="app" class="app">
+      <div class="section-head reveal">
+        <span class="kicker">Live agent</span>
+        <h2>Generate documentation</h2>
+      </div>
+
+      <!-- Stage 1: upload -->
+      <div id="stage-upload" class="panel reveal">
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload a zip file">
+          <input id="file-input" type="file" accept=".zip" hidden />
+          <div class="dz-inner">
+            <div class="dz-ico">
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/>
+              </svg>
+            </div>
+            <p class="dz-title">Drop a <b>.zip</b> here, or <span class="dz-browse">browse</span></p>
+            <p class="dz-hint">Small codebases work best. Max 50&nbsp;MB.</p>
+          </div>
+          <div id="dz-file" class="dz-file" hidden>
+            <span class="dz-file-ico">zip</span>
+            <span id="dz-file-name" class="dz-file-name"></span>
+            <button id="dz-file-clear" class="dz-file-clear" type="button" aria-label="Remove file">&times;</button>
+          </div>
+        </div>
+
+        <div class="controls">
+          <label class="field">
+            <span>Project name</span>
+            <input id="project-name" type="text" value="Project" autocomplete="off" />
+          </label>
+          <div class="controls-actions">
+            <button id="btn-sample" class="btn btn-ghost" type="button">Use sample project</button>
+            <button id="btn-generate" class="btn btn-primary" type="button" data-magnetic disabled>
+              Generate documentation
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <p id="upload-warning" class="warning" hidden></p>
+      </div>
+
+      <!-- Stage 2: processing -->
+      <div id="stage-processing" class="panel processing" hidden>
+        <div class="proc-head">
+          <div class="scanner"><span class="scan-beam"></span></div>
+          <div class="proc-meta">
+            <p id="proc-status" class="proc-status">Reading the archive…</p>
+            <p id="proc-count" class="proc-count">&nbsp;</p>
+          </div>
+        </div>
+        <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+        <ul id="proc-files" class="proc-files"></ul>
+      </div>
+
+      <!-- Stage 3: results -->
+      <div id="stage-results" class="results" hidden>
+        <div class="stats reveal">
+          <div class="stat"><span class="stat-val" data-count="0">0</span><span class="stat-lbl">Files read</span></div>
+          <div class="stat"><span class="stat-val" data-count="0">0</span><span class="stat-lbl">Lines</span></div>
+          <div class="stat"><span class="stat-val" data-count="0">0</span><span class="stat-lbl">Chunked files</span></div>
+          <div class="stat"><span class="stat-val" data-count="0">0</span><span class="stat-lbl">Summaries</span></div>
+        </div>
+
+        <div class="results-grid">
+          <div class="col-summaries">
+            <h3 class="col-title">Per-file summaries</h3>
+            <div id="summaries" class="summaries"></div>
+          </div>
+          <div class="col-readme">
+            <div class="readme-bar">
+              <h3 class="col-title">Generated README</h3>
+              <div class="readme-actions">
+                <button id="btn-copy" class="btn btn-ghost btn-sm" type="button">Copy</button>
+                <button id="btn-download" class="btn btn-primary btn-sm" type="button">Download .md</button>
+              </div>
+            </div>
+            <article id="readme" class="readme"></article>
+          </div>
+        </div>
+
+        <div class="results-footer">
+          <button id="btn-again" class="btn btn-ghost" type="button">Document another project</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Codebase Documentation Agent</span>
+    <span>LangChain · OpenAI gpt-4o-mini · Flask</span>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
